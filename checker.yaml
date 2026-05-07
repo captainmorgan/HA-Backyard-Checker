@@ -1,0 +1,175 @@
+alias: Backyard - Check for Open Gates When Opening House Doors v5
+description: >-
+  Upon opening the Side or Back Doors, this looks to see if either the North
+  Gate, South Gate, or Front Florida Room Door are opened.  If so, it announces
+  a context-aware warning based on which gate(s) are open.  Turning on the Shed
+  Front Soffit with the Shed Yard Soffit off will act as a cheat code to silence
+  this automation. It will also only fire once every 3 minutes.
+triggers:
+  - type: opened
+    device_id: c593e541f78de7083985e67b1ea65875
+    entity_id: 00393d5e0408ab326fccc2780c269cbf
+    domain: binary_sensor
+    trigger: device
+  - type: opened
+    device_id: c6e7b01c06746ae881685c0a2f9f8a9c
+    entity_id: d75f17626b76868d582fa31a438c7ca0
+    domain: binary_sensor
+    trigger: device
+conditions:
+  - condition: template
+    value_template: |-
+      {{ this.attributes.last_triggered is none or
+         (now() - this.attributes.last_triggered).total_seconds() > 180 }}
+  - condition: or
+    conditions:
+      - type: is_open
+        condition: device
+        device_id: ac22c3ba82d87d8d1b73f175baa36929
+        entity_id: 517ac9c1dae37a5b4808e064ba104342
+        domain: binary_sensor
+      - type: is_open
+        condition: device
+        device_id: d733aa29e1643ffafec75fb1c0d81019
+        entity_id: b537bc5721d33ac7549ce4c2ddbb24b9
+        domain: binary_sensor
+      - type: is_open
+        condition: device
+        device_id: dfa0338be750b57301da917aa84bad5b
+        entity_id: 156fea711d82558175ffb8e37e16e72a
+        domain: binary_sensor
+  - condition: not
+    conditions:
+      - condition: and
+        conditions:
+          - condition: device
+            type: is_on
+            device_id: 4a770cea17ad3ffacde84459c63ba374
+            entity_id: af30a9549d06dcd6713c16cfd8fc5033
+            domain: switch
+          - condition: device
+            type: is_off
+            device_id: 9a2b89b9df3d9e6521a990c5e2b10ace
+            entity_id: d74f356162b6e19ba849503f0399068a
+            domain: switch
+actions:
+  - action: media_player.play_media
+    metadata: {}
+    target:
+      device_id: 7899bd6bf12f58511323f015f865079c
+    data:
+      media:
+        media_content_id: buzzers_pistols_01
+        media_content_type: sound
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 1
+      milliseconds: 0
+  - choose:
+      - conditions:
+          - type: is_open
+            condition: device
+            device_id: ac22c3ba82d87d8d1b73f175baa36929
+            entity_id: 517ac9c1dae37a5b4808e064ba104342
+            domain: binary_sensor
+          - type: is_open
+            condition: device
+            device_id: d733aa29e1643ffafec75fb1c0d81019
+            entity_id: b537bc5721d33ac7549ce4c2ddbb24b9
+            domain: binary_sensor
+        sequence:
+          - action: notify.alexa_media
+            data:
+              target: media_player.kitchen_echo_show
+              data:
+                type: tts
+              message: >-
+                Warning. Multiple backyard gates are open. Please check before
+                letting Abby outside.
+      - conditions:
+          - type: is_open
+            condition: device
+            device_id: ac22c3ba82d87d8d1b73f175baa36929
+            entity_id: 517ac9c1dae37a5b4808e064ba104342
+            domain: binary_sensor
+          - type: is_open
+            condition: device
+            device_id: dfa0338be750b57301da917aa84bad5b
+            entity_id: 156fea711d82558175ffb8e37e16e72a
+            domain: binary_sensor
+        sequence:
+          - action: notify.alexa_media
+            data:
+              target: media_player.kitchen_echo_show
+              data:
+                type: tts
+              message: >-
+                Warning. The South Gate and Front Florida Room Door are open.
+                Please check before letting Abby outside.
+      - conditions:
+          - type: is_open
+            condition: device
+            device_id: d733aa29e1643ffafec75fb1c0d81019
+            entity_id: b537bc5721d33ac7549ce4c2ddbb24b9
+            domain: binary_sensor
+          - type: is_open
+            condition: device
+            device_id: dfa0338be750b57301da917aa84bad5b
+            entity_id: 156fea711d82558175ffb8e37e16e72a
+            domain: binary_sensor
+        sequence:
+          - action: notify.alexa_media
+            data:
+              target: media_player.kitchen_echo_show
+              data:
+                type: tts
+              message: >-
+                Warning. The North Gate and Front Florida Room Door are open.
+                Please check before letting Abby outside.
+      - conditions:
+          - type: is_open
+            condition: device
+            device_id: ac22c3ba82d87d8d1b73f175baa36929
+            entity_id: 517ac9c1dae37a5b4808e064ba104342
+            domain: binary_sensor
+        sequence:
+          - action: notify.alexa_media
+            data:
+              target: media_player.kitchen_echo_show
+              data:
+                type: tts
+              message: >-
+                Warning. The South Gate is open. Please check before letting
+                Abby outside.
+      - conditions:
+          - type: is_open
+            condition: device
+            device_id: d733aa29e1643ffafec75fb1c0d81019
+            entity_id: b537bc5721d33ac7549ce4c2ddbb24b9
+            domain: binary_sensor
+        sequence:
+          - action: notify.alexa_media
+            data:
+              target: media_player.kitchen_echo_show
+              data:
+                type: tts
+              message: >-
+                Warning. The North Gate is open. Please check before letting
+                Abby outside.
+      - conditions:
+          - type: is_open
+            condition: device
+            device_id: dfa0338be750b57301da917aa84bad5b
+            entity_id: 156fea711d82558175ffb8e37e16e72a
+            domain: binary_sensor
+        sequence:
+          - action: notify.alexa_media
+            data:
+              target: media_player.kitchen_echo_show
+              data:
+                type: tts
+              message: >-
+                Warning. The Front Florida Room Door is open. Please check
+                before letting Abby outside.
+mode: single
